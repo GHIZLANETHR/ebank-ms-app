@@ -1,3 +1,4 @@
+
 package org.ghizlane.customerservice.controllers;
 
 import org.ghizlane.customerservice.entities.Customer;
@@ -7,22 +8,27 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-public class CustomerRestController {
-    private CustomerService customerService;
+@RequestMapping("/customers")
+public class CustomerController {
 
-    public CustomerRestController(CustomerService customerService) {
+    private final CustomerService customerService;
+
+    public CustomerController(CustomerService customerService) {
         this.customerService = customerService;
     }
-    @GetMapping("/customers")
-    public List<Customer> getAllCustomers(){
+
+    @GetMapping
+    public List<Customer> getAllCustomers() {
         return customerService.getAllCustomers();
     }
-    @GetMapping("/customers/{id}")
-    public Customer findCustomerById(@PathVariable Long id){
+
+    @GetMapping("/{id}")
+    public Customer getCustomerById(@PathVariable Long id) {
         return customerService.findCustomerById(id);
     }
-    @PostMapping("/customers")
-    public Customer saveCustomer(@RequestBody Customer customer){
+
+    @PostMapping
+    public Customer saveCustomer(@RequestBody Customer customer) {
         return customerService.saveCustomer(customer);
     }
 }

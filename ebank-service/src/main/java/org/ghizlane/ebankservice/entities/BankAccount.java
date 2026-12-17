@@ -1,21 +1,31 @@
+
 package org.ghizlane.ebankservice.entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Transient;
-import lombok.*;
-import org.ghizlane.ebankservice.model.Customer;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Date;
+
 @Entity
-@Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
 public class BankAccount {
+
     @Id
     private String id;
+
     private Date createdAt;
+
     private double balance;
-    private String type;
-    private long customerId;
+
+    @Enumerated(EnumType.STRING)
+    private AccountType type;
+
+    private Long customerId;
+
     @Transient
     private Customer customer;
 }

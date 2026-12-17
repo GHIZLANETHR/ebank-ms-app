@@ -4,10 +4,9 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class EbankBotApplication {
+public class EBankChatbotApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(EbankBotApplication.class, args);
+		SpringApplication.run(EBankChatbotApplication.class, args);
 	}
-
 }

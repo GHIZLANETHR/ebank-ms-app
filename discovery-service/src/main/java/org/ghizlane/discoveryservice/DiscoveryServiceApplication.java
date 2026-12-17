@@ -1,3 +1,4 @@
+
 package org.ghizlane.discoveryservice;
 
 import org.springframework.boot.SpringApplication;
