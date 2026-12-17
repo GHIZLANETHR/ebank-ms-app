@@ -1,7 +1,7 @@
 
-package org.ghizlane.ebankservice.controller;
+package org.ghizlane.ebankbot.Controllers;
 
-import org.springframework.ai.model.function.FunctionCallback;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,7 +21,7 @@ public class McpTestController {
     @GetMapping("/mcp/tools")
     public List<String> getMcpTools() {
         return Arrays.stream(toolCallbackProvider.getToolCallbacks())
-                .map(FunctionCallback::getName)
+                .map(callback -> callback.getToolDefinition().name())
                 .toList();
     }
 }
