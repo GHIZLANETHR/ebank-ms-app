@@ -7,9 +7,12 @@ import org.ghizlane.creditservice.dto.CreditRequestResponseDTO;
 import org.ghizlane.creditservice.entities.CreditRequest;
 import org.ghizlane.creditservice.enums.CreditRequestSource;
 import org.ghizlane.creditservice.enums.CreditRequestStatus;
+import org.ghizlane.creditservice.events.CreditEvent;
+import org.ghizlane.creditservice.events.CreditEventType;
 import org.ghizlane.creditservice.exceptions.CreditRequestNotFoundException;
 import org.ghizlane.creditservice.exceptions.ForbiddenRequestAccessException;
 import org.ghizlane.creditservice.repositories.CreditRequestRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,9 +28,31 @@ import java.util.UUID;
 public class CreditRequestService {
 
     private final CreditRequestRepository repository;
+    private final ApplicationEventPublisher events;
 
-    public CreditRequestService(CreditRequestRepository repository) {
+    public CreditRequestService(CreditRequestRepository repository,
+                                ApplicationEventPublisher events) {
         this.repository = repository;
+        this.events = events;
+    }
+
+    // L'événement est remis à Kafka après le commit (voir CreditEventPublisher)
+    private void raise(CreditEventType type, CreditRequest r) {
+        events.publishEvent(new CreditEvent(
+                UUID.randomUUID().toString(),
+                type,
+                LocalDateTime.now(),
+                r.getReference(),
+                r.getCustomerSubject(),
+                r.getCustomerUsername(),
+                r.getAmount(),
+                r.getDuration(),
+                r.getSource().name(),
+                r.getStatus().name(),
+                r.getReason(),
+                r.getSubmissionDate(),
+                r.getDecisionDate()
+        ));
     }
 
     // Générer une référence unique : CR-AAAAMMJJ-XXXXXX
@@ -85,6 +110,7 @@ public class CreditRequestService {
         request.setSubmissionDate(LocalDateTime.now());
 
         CreditRequest saved = repository.save(request);
+        raise(CreditEventType.CREDIT_REQUEST_SUBMITTED, saved);
         return toDTO(saved);
     }
 
@@ -135,6 +161,7 @@ public class CreditRequestService {
         request.setDecisionDate(LocalDateTime.now());
 
         CreditRequest updated = repository.save(request);
+        raise(CreditEventType.CREDIT_REQUEST_DECIDED, updated);
         return toDTO(updated);
     }
 
