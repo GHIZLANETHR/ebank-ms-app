@@ -44,6 +44,7 @@ mat-card-header {
   padding: 3px 10px;
   font-size: 12px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .status.PENDING {

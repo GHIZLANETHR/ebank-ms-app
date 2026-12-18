@@ -1,132 +1,63 @@
-
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { CreditRequestService } from '../../../core/services/credit-request.service';
+import { errorMessage } from '../../../core/services/error-message';
+import { CreditDashboard } from '../../../shared/models/credit-request.model';
 
-interface CreditRequest {
-  reference: string;
-  amount: number;
-  submissionDate: string;
-  decisionDate?: string;
-  status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
-}
-
+/** Indicateurs calculés par le credit-service (les deux canaux confondus). */
 @Component({
   selector: 'app-dashboard',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatCardModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule
-  ],
+  imports: [DecimalPipe, FormsModule, MatCardModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })
-export class Dashboard {
+export class Dashboard implements OnInit {
+
+  private readonly api = inject(CreditRequestService);
 
   startDate = '';
   endDate = '';
+  readonly stats = signal<CreditDashboard | null>(null);
+  readonly error = signal('');
 
-  requests: CreditRequest[] = [
-    {
-      reference: 'CR-001',
-      amount: 50000,
-      submissionDate: '2026-12-01',
-      status: 'PENDING'
-    },
-    {
-      reference: 'CR-002',
-      amount: 30000,
-      submissionDate: '2026-12-03',
-      decisionDate: '2026-12-05',
-      status: 'ACCEPTED'
-    },
-    {
-      reference: 'CR-003',
-      amount: 80000,
-      submissionDate: '2026-12-04',
-      decisionDate: '2026-12-08',
-      status: 'REJECTED'
-    },
-    {
-      reference: 'CR-004',
-      amount: 25000,
-      submissionDate: '2026-12-10',
-      status: 'PENDING'
-    },
-    {
-      reference: 'CR-005',
-      amount: 60000,
-      submissionDate: '2026-12-12',
-      decisionDate: '2026-12-13',
-      status: 'ACCEPTED'
+  /** Délai moyen affiché dans l'unité la plus lisible. */
+  readonly delayLabel = computed(() => {
+    const s = this.stats();
+    if (!s || s.acceptedCount + s.rejectedCount === 0) {
+      return '-';
     }
-  ];
+    if (s.averageDecisionDelayHours >= 48) {
+      return `${s.averageDecisionDelay.toLocaleString('fr-FR')} jours`;
+    }
+    if (s.averageDecisionDelayHours >= 1) {
+      return `${s.averageDecisionDelayHours.toLocaleString('fr-FR')} h`;
+    }
+    return `${s.averageDecisionDelayMinutes.toLocaleString('fr-FR')} min`;
+  });
 
-  get filteredRequests(): CreditRequest[] {
-    return this.requests.filter(request => {
-      const date = request.submissionDate;
+  ngOnInit(): void {
+    this.load();
+  }
 
-      const afterStart =
-        !this.startDate || date >= this.startDate;
-
-      const beforeEnd =
-        !this.endDate || date <= this.endDate;
-
-      return afterStart && beforeEnd;
+  load(): void {
+    this.api.dashboard(this.startDate || undefined, this.endDate || undefined).subscribe({
+      next: s => {
+        this.stats.set(s);
+        this.error.set('');
+      },
+      error: err => this.error.set(errorMessage(err))
     });
-  }
-
-  get pendingCount(): number {
-    return this.filteredRequests.filter(
-      request => request.status === 'PENDING'
-    ).length;
-  }
-
-  get acceptedCount(): number {
-    return this.filteredRequests.filter(
-      request => request.status === 'ACCEPTED'
-    ).length;
-  }
-
-  get rejectedCount(): number {
-    return this.filteredRequests.filter(
-      request => request.status === 'REJECTED'
-    ).length;
-  }
-
-  get averageDecisionDelay(): number {
-    const treatedRequests = this.filteredRequests.filter(
-      request => request.decisionDate
-    );
-
-    if (treatedRequests.length === 0) {
-      return 0;
-    }
-
-    const totalDays = treatedRequests.reduce((total, request) => {
-      const submission = new Date(request.submissionDate);
-      const decision = new Date(request.decisionDate!);
-
-      const difference =
-        decision.getTime() - submission.getTime();
-
-      return total + difference / (1000 * 60 * 60 * 24);
-    }, 0);
-
-    return Math.round(totalDays / treatedRequests.length * 100) / 100;
   }
 
   resetFilters(): void {
     this.startDate = '';
     this.endDate = '';
+    this.load();
   }
-
 }

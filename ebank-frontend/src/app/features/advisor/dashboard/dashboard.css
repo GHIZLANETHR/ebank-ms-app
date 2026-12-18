@@ -67,3 +67,7 @@
     align-items: stretch;
   }
 }
+
+.error {
+  color: #b91c1c;
+}

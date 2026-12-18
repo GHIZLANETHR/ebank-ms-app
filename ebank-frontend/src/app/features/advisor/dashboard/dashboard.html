@@ -1,93 +1,72 @@
-
 <div class="dashboard-container">
 
   <h2>Tableau de bord conseiller</h2>
-
-  <p class="subtitle">
-    Vue générale des demandes de crédit.
-  </p>
+  <p class="subtitle">Demandes déposées depuis l'application web et depuis Telegram.</p>
 
   <mat-card class="filter-card">
-
     <mat-card-content>
-
       <h3>Filtrer par période de dépôt</h3>
-
       <div class="filters">
-
         <mat-form-field appearance="outline">
           <mat-label>Date de début</mat-label>
           <input matInput type="date" [(ngModel)]="startDate">
         </mat-form-field>
-
         <mat-form-field appearance="outline">
           <mat-label>Date de fin</mat-label>
           <input matInput type="date" [(ngModel)]="endDate">
         </mat-form-field>
-
-        <button
-          mat-stroked-button
-          color="primary"
-          (click)="resetFilters()">
-          Réinitialiser
-        </button>
-
+        <button mat-raised-button color="primary" (click)="load()">Appliquer</button>
+        <button mat-stroked-button (click)="resetFilters()">Réinitialiser</button>
+        <button mat-icon-button (click)="load()" aria-label="Actualiser"><mat-icon>refresh</mat-icon></button>
       </div>
-
     </mat-card-content>
-
   </mat-card>
 
-  <div class="statistics">
+  @if (error()) {
+    <p class="error">{{ error() }}</p>
+  }
 
-    <mat-card class="stat-card pending">
+  @if (stats(); as s) {
+    <div class="statistics">
+      <mat-card class="stat-card pending">
+        <mat-card-content>
+          <h3>En attente</h3>
+          <p class="stat-number">{{ s.pendingCount }}</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card accepted">
+        <mat-card-content>
+          <h3>Acceptées</h3>
+          <p class="stat-number">{{ s.acceptedCount }}</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card rejected">
+        <mat-card-content>
+          <h3>Refusées</h3>
+          <p class="stat-number">{{ s.rejectedCount }}</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card delay">
+        <mat-card-content>
+          <h3>Délai moyen de décision</h3>
+          <p class="stat-number">{{ delayLabel() }}</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <mat-card class="summary-card">
       <mat-card-content>
-        <h3>En attente</h3>
-        <p class="stat-number">{{ pendingCount }}</p>
+        <h3>Résumé</h3>
+        <p>Nombre total de demandes : <strong>{{ s.totalCount }}</strong></p>
+        <p>Nombre de demandes traitées : <strong>{{ s.acceptedCount + s.rejectedCount }}</strong></p>
+        @if (s.acceptedCount + s.rejectedCount > 0) {
+          <p>Délai moyen précis : <strong>{{ s.averageDecisionDelayHours | number: '1.0-2' }} h</strong>
+            ({{ s.averageDecisionDelayMinutes | number: '1.0-2' }} min)</p>
+        }
       </mat-card-content>
     </mat-card>
-
-    <mat-card class="stat-card accepted">
-      <mat-card-content>
-        <h3>Acceptées</h3>
-        <p class="stat-number">{{ acceptedCount }}</p>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="stat-card rejected">
-      <mat-card-content>
-        <h3>Refusées</h3>
-        <p class="stat-number">{{ rejectedCount }}</p>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="stat-card delay">
-      <mat-card-content>
-        <h3>Délai moyen de décision</h3>
-        <p class="stat-number">{{ averageDecisionDelay }} jours</p>
-      </mat-card-content>
-    </mat-card>
-
-  </div>
-
-  <mat-card class="summary-card">
-
-    <mat-card-content>
-
-      <h3>Résumé</h3>
-
-      <p>
-        Nombre total de demandes :
-        <strong>{{ filteredRequests.length }}</strong>
-      </p>
-
-      <p>
-        Nombre de demandes traitées :
-        <strong>{{ acceptedCount + rejectedCount }}</strong>
-      </p>
-
-    </mat-card-content>
-
-  </mat-card>
-
+  }
 </div>

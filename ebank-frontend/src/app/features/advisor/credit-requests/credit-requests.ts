@@ -1,132 +1,111 @@
-
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatDialogModule } from '@angular/material/dialog';
+import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
+import { CreditRequestService } from '../../../core/services/credit-request.service';
+import { errorMessage } from '../../../core/services/error-message';
+import { CreditRequest, SOURCE_LABELS, STATUS_LABELS } from '../../../shared/models/credit-request.model';
 
-interface CreditRequest {
-  reference: string;
-  clientName: string;
-  amount: number;
-  duration: number;
-  submissionDate: string;
-  status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
-  reason?: string;
-}
-
+/** Liste de toutes les demandes (deux canaux) et décision du conseiller. */
 @Component({
   selector: 'app-credit-requests',
-  standalone: true,
   imports: [
-    CommonModule,
-    FormsModule,
-    MatCardModule,
-    MatTableModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatDialogModule
+    DatePipe, DecimalPipe, FormsModule,
+    MatCardModule, MatTableModule, MatButtonModule, MatFormFieldModule,
+    MatInputModule, MatSelectModule, MatIconModule
   ],
   templateUrl: './credit-requests.html',
   styleUrl: './credit-requests.css'
 })
-export class CreditRequests {
+export class CreditRequests implements OnInit {
 
-  displayedColumns: string[] = [
-    'reference',
-    'clientName',
-    'amount',
-    'duration',
-    'submissionDate',
-    'status',
-    'actions'
-  ];
+  private readonly api = inject(CreditRequestService);
 
-  requests: CreditRequest[] = [
-    {
-      reference: 'CR-001',
-      clientName: 'Ahmed',
-      amount: 50000,
-      duration: 24,
-      submissionDate: '2026-12-01',
-      status: 'PENDING'
-    },
-    {
-      reference: 'CR-002',
-      clientName: 'Sara',
-      amount: 30000,
-      duration: 12,
-      submissionDate: '2026-12-03',
-      status: 'ACCEPTED',
-      reason: 'Dossier validé.'
-    },
-    {
-      reference: 'CR-003',
-      clientName: 'Youssef',
-      amount: 80000,
-      duration: 36,
-      submissionDate: '2026-12-04',
-      status: 'REJECTED',
-      reason: 'Revenus insuffisants.'
-    }
-  ];
+  readonly displayedColumns = ['reference', 'clientName', 'amount', 'duration', 'source', 'submissionDate', 'status', 'actions'];
+  readonly statusLabels = STATUS_LABELS;
+  readonly sourceLabels = SOURCE_LABELS;
 
-  selectedRequest: CreditRequest | null = null;
+  readonly requests = signal<CreditRequest[]>([]);
+  readonly error = signal('');
+  readonly message = signal('');
+  readonly selectedRequest = signal<CreditRequest | null>(null);
+  readonly saving = signal(false);
+
+  startDate = '';
+  endDate = '';
+  readonly statusFilter = signal<string>('ALL');
   decisionReason = '';
+
+  readonly visibleRequests = computed(() => {
+    const filter = this.statusFilter();
+    return filter === 'ALL' ? this.requests() : this.requests().filter(r => r.status === filter);
+  });
+
+  ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.api.byPeriod(this.startDate || undefined, this.endDate || undefined).subscribe({
+      next: list => {
+        this.requests.set(list);
+        this.error.set('');
+      },
+      error: err => this.error.set(errorMessage(err))
+    });
+  }
+
+  resetFilters(): void {
+    this.startDate = '';
+    this.endDate = '';
+    this.statusFilter.set('ALL');
+    this.load();
+  }
 
   selectRequest(request: CreditRequest): void {
     if (request.status !== 'PENDING') {
       return;
     }
-
-    this.selectedRequest = request;
+    this.selectedRequest.set(request);
     this.decisionReason = '';
+    this.message.set('');
+    this.error.set('');
   }
 
   makeDecision(status: 'ACCEPTED' | 'REJECTED'): void {
-
-    if (!this.selectedRequest) {
+    const request = this.selectedRequest();
+    if (!request) {
       return;
     }
-
     if (!this.decisionReason.trim()) {
-      alert('Veuillez saisir un motif pour cette décision.');
+      this.error.set('Veuillez saisir un motif pour cette décision.');
       return;
     }
-
-    this.selectedRequest.status = status;
-    this.selectedRequest.reason = this.decisionReason.trim();
-
-    alert(
-      status === 'ACCEPTED'
-        ? 'Demande acceptée avec succès.'
-        : 'Demande refusée avec succès.'
-    );
-
-    this.selectedRequest = null;
-    this.decisionReason = '';
+    this.saving.set(true);
+    this.api.decide(request.reference, { status, reason: this.decisionReason.trim() }).subscribe({
+      next: updated => {
+        this.requests.update(list => list.map(r => r.reference === updated.reference ? updated : r));
+        this.message.set(`Demande ${updated.reference} ${status === 'ACCEPTED' ? 'acceptée' : 'refusée'}.`);
+        this.selectedRequest.set(null);
+        this.decisionReason = '';
+        this.saving.set(false);
+      },
+      error: err => {
+        this.error.set(errorMessage(err));
+        this.saving.set(false);
+        this.load();
+      }
+    });
   }
 
   cancelDecision(): void {
-    this.selectedRequest = null;
+    this.selectedRequest.set(null);
     this.decisionReason = '';
-  }
-
-  getStatusLabel(status: string): string {
-    switch (status) {
-      case 'PENDING':
-        return 'En attente';
-      case 'ACCEPTED':
-        return 'Acceptée';
-      case 'REJECTED':
-        return 'Refusée';
-      default:
-        return status;
-    }
   }
 }

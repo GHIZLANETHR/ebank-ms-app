@@ -52,3 +52,72 @@ td, th {
     padding: 15px;
   }
 }
+
+mat-card-header {
+  display: flex;
+  align-items: center;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.status {
+  border-radius: 12px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status.PENDING {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status.ACCEPTED {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status.REJECTED {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.error {
+  color: #b91c1c;
+}
+
+.empty {
+  color: #777;
+  padding: 20px 0;
+}
+
+.filters {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.source mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.done {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.success {
+  color: #166534;
+}

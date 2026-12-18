@@ -8,7 +8,8 @@ public class CreditDashboardDTO {
     private long totalCount;
     // Délai moyen dépôt -> décision, en heures (précision à la minute)
     private double averageDecisionDelayHours;
-    // Le même délai exprimé en jours
+    // Le même délai exprimé en minutes et en jours
+    private double averageDecisionDelayMinutes;
     private double averageDecisionDelay;
 
     public CreditDashboardDTO() {
@@ -21,6 +22,7 @@ public class CreditDashboardDTO {
         this.rejectedCount = rejectedCount;
         this.totalCount = pendingCount + acceptedCount + rejectedCount;
         this.averageDecisionDelayHours = Math.round(averageDecisionDelayHours * 100.0) / 100.0;
+        this.averageDecisionDelayMinutes = Math.round(averageDecisionDelayHours * 60.0 * 100.0) / 100.0;
         this.averageDecisionDelay = Math.round(averageDecisionDelayHours / 24.0 * 100.0) / 100.0;
     }
 
@@ -38,6 +40,9 @@ public class CreditDashboardDTO {
 
     public double getAverageDecisionDelayHours() { return averageDecisionDelayHours; }
     public void setAverageDecisionDelayHours(double v) { this.averageDecisionDelayHours = v; }
+
+    public double getAverageDecisionDelayMinutes() { return averageDecisionDelayMinutes; }
+    public void setAverageDecisionDelayMinutes(double v) { this.averageDecisionDelayMinutes = v; }
 
     public double getAverageDecisionDelay() { return averageDecisionDelay; }
     public void setAverageDecisionDelay(double averageDecisionDelay) { this.averageDecisionDelay = averageDecisionDelay; }
