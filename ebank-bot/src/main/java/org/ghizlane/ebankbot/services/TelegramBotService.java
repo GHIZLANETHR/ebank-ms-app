@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.annotation.PreDestroy;
+import org.ghizlane.ebankbot.credit.CreditConversationService;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,6 +18,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 @Component
@@ -27,6 +29,12 @@ public class TelegramBotService {
 
     @Value("${telegram.bot.enabled:true}")
     private boolean enabled;
+
+    // Modifiable pour les tests (faux serveur Telegram)
+    @Value("${telegram.bot.api-base-url:https://api.telegram.org}")
+    private String apiBaseUrl;
+
+    private final CreditConversationService creditConversation;
 
     private final ChatClient chatClient;
     private final ObjectMapper objectMapper;
@@ -40,7 +48,10 @@ public class TelegramBotService {
     public TelegramBotService(
             ChatClient.Builder chatClientBuilder,
             ToolCallbackProvider toolCallbackProvider,
-            ObjectMapper objectMapper) {
+            ObjectMapper objectMapper,
+            CreditConversationService creditConversation) {
+
+        this.creditConversation = creditConversation;
 
         this.chatClient = chatClientBuilder
                 .defaultTools(toolCallbackProvider)
@@ -92,7 +103,7 @@ public class TelegramBotService {
 
         while (running.get()) {
             try {
-                String url = "https://api.telegram.org/bot"
+                String url = apiBaseUrl + "/bot"
                         + botToken
                         + "/getUpdates?offset="
                         + offset
@@ -163,25 +174,28 @@ public class TelegramBotService {
         try {
             String answer;
 
-            if (userMessage.equals("/start")) {
+            // Parcours crédit (dépôt avec confirmation, association, suivi) via MCP
+            Optional<String> creditAnswer = creditConversation.handle(chatId, userMessage);
+
+            if (creditAnswer.isPresent()) {
+
+                answer = creditAnswer.get();
+
+            } else if (userMessage.equals("/start")) {
 
                 answer = """
                         Bonjour ! Bienvenue dans EBank AI Assistant.
 
-                        Je suis votre assistant bancaire intelligent.
+                        Crédit :
+                        /lier CODE - associer ce compte Telegram à votre espace E-Bank
+                        /credit - déposer une demande de crédit
+                        /mes_demandes - suivre vos demandes
+                        /statut REFERENCE - statut d'une demande
+                        /annuler - abandonner le dépôt en cours
 
-                        Vous pouvez me demander :
-
-                        /help - Afficher les commandes disponibles
-
-                        Exemples :
-                        - Afficher tous les clients.
-                        - Rechercher un client par son identifiant.
-                        - Afficher tous les comptes bancaires.
-                        - Rechercher un compte bancaire.
-                        - Afficher les comptes d'un client.
-
-                        Posez-moi simplement votre question !
+                        Vous pouvez aussi poser vos questions en français
+                        sur les clients et les comptes bancaires.
+                        /help - aide
                         """;
 
             } else if (userMessage.equals("/help")) {
@@ -196,6 +210,8 @@ public class TelegramBotService {
                         3. Consultation des comptes bancaires.
                         4. Recherche d'un compte par ID.
                         5. Consultation des comptes d'un client.
+                        6. Demande de crédit : /lier CODE puis /credit
+                        7. Suivi des demandes : /mes_demandes, /statut REFERENCE
 
                         Vous pouvez écrire vos questions en français.
                         """;
@@ -242,7 +258,7 @@ public class TelegramBotService {
 
         HttpRequest request = HttpRequest.newBuilder()
                 .uri(URI.create(
-                        "https://api.telegram.org/bot"
+                        apiBaseUrl + "/bot"
                                 + botToken
                                 + "/sendMessage"
                 ))
