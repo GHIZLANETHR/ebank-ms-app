@@ -88,7 +88,9 @@ public class CreditMcpClient implements CreditGateway {
                 .findFirst()
                 .orElse("");
         if (Boolean.TRUE.equals(result.isError())) {
-            throw new CreditToolException(text);
+            // Le message d'erreur peut être répété sur plusieurs lignes : on le dédoublonne
+            throw new CreditToolException(text.lines().map(String::strip).filter(l -> !l.isEmpty())
+                    .distinct().collect(java.util.stream.Collectors.joining("\n")));
         }
         return text;
     }
