@@ -31,3 +31,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Secrets et données locales ###
+.env
+*.env.local
+data/
+node_modules/
