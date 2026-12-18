@@ -1,0 +1,18 @@
+client1 lit sa demande Telegram CR-20261218-B04566          -> 200
+client2 lit la demande CR-20261218-B04566 de client1         -> 403
+client1 accède au tableau de bord                   -> 403
+client1 prend une décision sur CR-20261218-D0C2C2         -> 403
+conseiller redécide sur CR-20261218-B04566 (déjà traitée)  -> 409
+appel sans jeton                                    -> 401
+--- notifications de client1 avant rejeu :
+    CR-20261218-B04566 Demande acceptée 824f8caf-6f49-4acd-a397-13bda210154a
+--- rejeu de l'événement : offsets du groupe remis au début, puis redémarrage
+GROUP                TOPIC                  PARTITION  NEW-OFFSET
+notification-service credit-request-decided 0          0
+notification-service credit-request-decided 1          0
+notification-service credit-request-decided 2          0
+--- journal du notification-service :
+  Événement de décision reçu (clé=CR-20261218-B04566)
+  Événement 824f8caf-6f49-4acd-a397-13bda210154a déjà traité : aucun doublon créé
+--- notifications de client1 après rejeu :
+    CR-20261218-B04566 Demande acceptée 824f8caf-6f49-4acd-a397-13bda210154a

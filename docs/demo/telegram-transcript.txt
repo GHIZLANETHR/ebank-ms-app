@@ -1,0 +1,67 @@
+Client  > /start
+Bot     > Bonjour ! Bienvenue dans EBank AI Assistant.
+          
+          Crédit :
+          /lier CODE - associer ce compte Telegram à votre espace E-Bank
+          /credit - déposer une demande de crédit
+          /mes_demandes - suivre vos demandes
+          /statut REFERENCE - statut d'une demande
+          /annuler - abandonner le dépôt en cours
+          
+          Vous pouvez aussi poser vos questions en français
+          sur les clients et les comptes bancaires.
+          /help - aide
+          
+Client  > /credit
+Bot     > 🔒 Ce compte Telegram n'est pas associé à un client E-Bank. Générez un code dans l'application (menu Telegram) puis envoyez /lier CODE.
+Client  > /lier VTFK52
+Bot     > ✅ Compte Telegram associé au client client1.
+          Envoyez /credit pour déposer une demande ou /mes_demandes pour suivre vos demandes.
+Client  > /credit
+Bot     > 💳 Nouvelle demande de crédit.
+          Quel montant souhaitez-vous emprunter (en MAD, minimum 1 000) ?
+          (/annuler pour abandonner)
+Client  > 9000
+Bot     > Sur combien de mois souhaitez-vous rembourser (1 à 60) ?
+Client  > 12
+Bot     > 📝 Récapitulatif de votre demande :
+          • Montant : 9 000 MAD
+          • Durée : 12 mois
+          
+          Confirmez-vous le dépôt de cette demande ? Répondez OUI pour confirmer ou NON pour annuler.
+Client  > non
+Bot     > Demande abandonnée. Aucune demande n'a été enregistrée.
+Client  > /credit
+Bot     > 💳 Nouvelle demande de crédit.
+          Quel montant souhaitez-vous emprunter (en MAD, minimum 1 000) ?
+          (/annuler pour abandonner)
+Client  > 30 000
+Bot     > Sur combien de mois souhaitez-vous rembourser (1 à 60) ?
+Client  > 24 mois
+Bot     > 📝 Récapitulatif de votre demande :
+          • Montant : 30 000 MAD
+          • Durée : 24 mois
+          
+          Confirmez-vous le dépôt de cette demande ? Répondez OUI pour confirmer ou NON pour annuler.
+Client  > oui
+Bot     > ✅ Votre demande est enregistrée.
+          Référence : CR-20261218-B04566
+          Statut : En attente.
+          Vous la retrouvez aussi dans votre espace E-Bank.
+          Suivi : /statut CR-20261218-B04566
+
+# notification-service arrêté
+# notification-service redémarré
+
+Client  > /statut CR-20261218-B04566
+Bot     > Demande CR-20261218-B04566
+          • Montant : 30 000 MAD
+          • Durée : 24 mois
+          • Statut : ✅ Acceptée
+          • Motif : Capacité de remboursement suffisante
+Client  > /mes_demandes
+Bot     > 📋 Vos demandes de crédit :
+          
+          • CR-20261218-B04566 : 30 000 MAD sur 24 mois | ✅ Acceptée | Telegram
+             Motif : Capacité de remboursement suffisante
+          • CR-20261218-D0C2C2 : 75 000 MAD sur 36 mois | ⏳ En attente | Web
