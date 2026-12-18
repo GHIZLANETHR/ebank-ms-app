@@ -1,71 +1,84 @@
-
 <div class="page-container">
-
   <mat-card class="credit-card">
 
     <mat-card-header>
       <mat-card-title>Demande de crédit</mat-card-title>
       <mat-card-subtitle>
-        Remplissez les informations de votre demande
+        @switch (step()) {
+          @case ('form') { Renseignez le montant et la durée de votre crédit }
+          @case ('confirm') { Vérifiez votre demande avant de la confirmer }
+          @case ('done') { Votre demande a été enregistrée }
+        }
       </mat-card-subtitle>
     </mat-card-header>
 
     <mat-card-content>
 
-      <form [formGroup]="creditForm" (ngSubmit)="confirmRequest()">
+      @if (step() === 'form') {
+        <form [formGroup]="creditForm" (ngSubmit)="review()">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Montant du crédit (MAD)</mat-label>
+            <input matInput type="number" formControlName="amount" placeholder="Exemple : 50000">
+            @if (creditForm.controls.amount.hasError('required')) {
+              <mat-error>Le montant est obligatoire.</mat-error>
+            }
+            @if (creditForm.controls.amount.hasError('min')) {
+              <mat-error>Le montant minimum est de 1000 MAD.</mat-error>
+            }
+          </mat-form-field>
 
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Montant du crédit (MAD)</mat-label>
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Durée du crédit (mois)</mat-label>
+            <input matInput type="number" formControlName="duration" placeholder="Exemple : 24">
+            @if (creditForm.controls.duration.hasError('required')) {
+              <mat-error>La durée est obligatoire.</mat-error>
+            }
+            @if (creditForm.controls.duration.hasError('min')) {
+              <mat-error>La durée minimum est de 1 mois.</mat-error>
+            }
+            @if (creditForm.controls.duration.hasError('max')) {
+              <mat-error>La durée maximum est de 60 mois.</mat-error>
+            }
+          </mat-form-field>
 
-          <input
-            matInput
-            type="number"
-            formControlName="amount"
-            placeholder="Exemple : 50000">
+          <button mat-raised-button color="primary" type="submit" class="submit-button">
+            Continuer
+          </button>
+        </form>
+      }
 
-          <mat-error *ngIf="creditForm.get('amount')?.hasError('required')">
-            Le montant est obligatoire.
-          </mat-error>
+      @if (step() === 'confirm') {
+        <div class="recap">
+          <p>Montant : <strong>{{ creditForm.value.amount | number }} MAD</strong></p>
+          <p>Durée : <strong>{{ creditForm.value.duration }} mois</strong></p>
+        </div>
 
-          <mat-error *ngIf="creditForm.get('amount')?.hasError('min')">
-            Le montant minimum est de 1000 MAD.
-          </mat-error>
-        </mat-form-field>
+        @if (error()) {
+          <p class="error">{{ error() }}</p>
+        }
 
-        <mat-form-field appearance="outline" class="full-width">
-          <mat-label>Durée du crédit (mois)</mat-label>
+        <div class="actions">
+          <button mat-stroked-button type="button" (click)="edit()" [disabled]="sending()">Modifier</button>
+          <button mat-raised-button color="primary" type="button" (click)="confirm()" [disabled]="sending()">
+            @if (sending()) { Envoi… } @else { Confirmer le dépôt }
+          </button>
+        </div>
+      }
 
-          <input
-            matInput
-            type="number"
-            formControlName="duration"
-            placeholder="Exemple : 24">
-
-          <mat-error *ngIf="creditForm.get('duration')?.hasError('required')">
-            La durée est obligatoire.
-          </mat-error>
-
-          <mat-error *ngIf="creditForm.get('duration')?.hasError('min')">
-            La durée minimum est de 1 mois.
-          </mat-error>
-
-          <mat-error *ngIf="creditForm.get('duration')?.hasError('max')">
-            La durée maximum est de 60 mois.
-          </mat-error>
-        </mat-form-field>
-
-        <button
-          mat-raised-button
-          color="primary"
-          type="submit"
-          class="submit-button">
-          Confirmer la demande
-        </button>
-
-      </form>
+      @if (step() === 'done' && created(); as request) {
+        <div class="success">
+          <mat-icon>check_circle</mat-icon>
+          <div>
+            <p>Votre demande est enregistrée avec le statut <strong>En attente</strong>.</p>
+            <p class="reference">Référence : <strong>{{ request.reference }}</strong></p>
+          </div>
+        </div>
+        <div class="actions">
+          <a mat-stroked-button routerLink="/client/my-requests">Voir mes demandes</a>
+          <button mat-raised-button color="primary" type="button" (click)="newRequest()">Nouvelle demande</button>
+        </div>
+      }
 
     </mat-card-content>
-
   </mat-card>
-
 </div>

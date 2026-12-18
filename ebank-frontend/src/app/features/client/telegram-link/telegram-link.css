@@ -1,0 +1,46 @@
+.page-container {
+  padding: 30px;
+}
+
+mat-card {
+  padding: 20px;
+  max-width: 720px;
+}
+
+.linked {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  color: #166534;
+  background: #ecfdf5;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+}
+
+.code-box {
+  background: #f1f6ff;
+  border: 1px dashed #2563eb;
+  border-radius: 8px;
+  padding: 12px 18px;
+  margin: 12px 0;
+}
+
+.code {
+  font-family: monospace;
+  font-size: 26px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  color: #123b69;
+  margin: 6px 0;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.error {
+  color: #b91c1c;
+}

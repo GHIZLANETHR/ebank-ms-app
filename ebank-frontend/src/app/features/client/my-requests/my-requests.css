@@ -29,3 +29,43 @@ th {
 td, th {
   padding: 15px;
 }
+
+mat-card-header {
+  display: flex;
+  align-items: center;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.status {
+  border-radius: 12px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status.PENDING {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status.ACCEPTED {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status.REJECTED {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.error {
+  color: #b91c1c;
+}
+
+.empty {
+  color: #777;
+  padding: 20px 0;
+}

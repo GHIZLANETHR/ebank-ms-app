@@ -20,6 +20,11 @@ export const routes: Routes = [
     canActivate: [roleGuard('CLIENT')],
     loadComponent: () => import('./features/client/notifications/notifications').then(m => m.Notifications)
   },
+  {
+    path: 'client/telegram',
+    canActivate: [roleGuard('CLIENT')],
+    loadComponent: () => import('./features/client/telegram-link/telegram-link').then(m => m.TelegramLink)
+  },
 
   // Espace conseiller
   {

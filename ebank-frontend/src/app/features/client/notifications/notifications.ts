@@ -1,72 +1,48 @@
-
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { NotificationService } from '../../../core/services/notification.service';
+import { errorMessage } from '../../../core/services/error-message';
+import { AppNotification } from '../../../shared/models/notification.model';
 
-interface Notification {
-  id: number;
-  title: string;
-  message: string;
-  date: string;
-  read: boolean;
-  type: 'SUCCESS' | 'ERROR' | 'INFO';
-}
-
+/** Notifications produites par le notification-service à partir des décisions Kafka. */
 @Component({
   selector: 'app-notifications',
-  standalone: true,
-  imports: [
-    CommonModule,
-    MatCardModule,
-    MatIconModule,
-    MatButtonModule
-  ],
+  imports: [DatePipe, MatCardModule, MatIconModule, MatButtonModule],
   templateUrl: './notifications.html',
   styleUrl: './notifications.css'
 })
-export class Notifications {
+export class Notifications implements OnInit {
 
-  notifications: Notification[] = [
-    {
-      id: 1,
-      title: 'Demande acceptée',
-      message: 'Votre demande CR-2026-0001 a été acceptée par le conseiller.',
-      date: '18/12/2026',
-      read: false,
-      type: 'SUCCESS'
-    },
-    {
-      id: 2,
-      title: 'Demande refusée',
-      message: 'Votre demande CR-2026-0002 a été refusée. Motif : revenus insuffisants.',
-      date: '17/12/2026',
-      read: false,
-      type: 'ERROR'
-    },
-    {
-      id: 3,
-      title: 'Nouvelle demande',
-      message: 'Votre demande de crédit a été enregistrée et est en attente de traitement.',
-      date: '15/12/2026',
-      read: true,
-      type: 'INFO'
-    }
-  ];
+  private readonly api = inject(NotificationService);
 
-  markAsRead(notification: Notification): void {
-    notification.read = true;
+  readonly notifications = signal<AppNotification[]>([]);
+  readonly error = signal('');
+  readonly unreadCount = computed(() => this.notifications().filter(n => !n.read).length);
+
+  ngOnInit(): void {
+    this.load();
   }
 
-  markAllAsRead(): void {
-    this.notifications.forEach(notification => {
-      notification.read = true;
+  load(): void {
+    this.api.mine().subscribe({
+      next: list => {
+        this.notifications.set(list);
+        this.error.set('');
+      },
+      error: err => this.error.set(errorMessage(err))
     });
   }
 
-  get unreadCount(): number {
-    return this.notifications.filter(n => !n.read).length;
+  markAsRead(notification: AppNotification): void {
+    this.api.markAsRead(notification.id).subscribe(() =>
+      this.notifications.update(list => list.map(n => n.id === notification.id ? { ...n, read: true } : n)));
   }
 
+  markAllAsRead(): void {
+    this.api.markAllAsRead().subscribe(() =>
+      this.notifications.update(list => list.map(n => ({ ...n, read: true }))));
+  }
 }

@@ -1,76 +1,39 @@
-
 <div class="page-container">
-
   <mat-card>
-
     <mat-card-header>
-      <mat-card-title>
-        Mes notifications
-      </mat-card-title>
-
-      <mat-card-subtitle>
-        Vous avez {{ unreadCount }} notification(s) non lue(s).
-      </mat-card-subtitle>
+      <mat-card-title>Mes notifications</mat-card-title>
+      <mat-card-subtitle>Vous avez {{ unreadCount() }} notification(s) non lue(s).</mat-card-subtitle>
     </mat-card-header>
 
     <mat-card-content>
-
       <div class="actions">
-        <button
-          mat-button
-          color="primary"
-          (click)="markAllAsRead()">
+        <button mat-button (click)="load()"><mat-icon>refresh</mat-icon> Actualiser</button>
+        <button mat-button color="primary" (click)="markAllAsRead()" [disabled]="unreadCount() === 0">
           Tout marquer comme lu
         </button>
       </div>
 
-      <div
-        class="notification"
-        *ngFor="let notification of notifications"
-        [class.unread]="!notification.read">
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
 
-        <div class="notification-icon">
-
-          <mat-icon *ngIf="notification.type === 'SUCCESS'">
-            check_circle
-          </mat-icon>
-
-          <mat-icon *ngIf="notification.type === 'ERROR'">
-            cancel
-          </mat-icon>
-
-          <mat-icon *ngIf="notification.type === 'INFO'">
-            info
-          </mat-icon>
-
+      @for (notification of notifications(); track notification.id) {
+        <div class="notification" [class.unread]="!notification.read">
+          <div class="notification-icon" [class.rejected]="notification.type === 'REJECTED'">
+            <mat-icon>{{ notification.type === 'ACCEPTED' ? 'check_circle' : 'cancel' }}</mat-icon>
+          </div>
+          <div class="notification-content">
+            <h3>{{ notification.title }}</h3>
+            <p>{{ notification.message }}</p>
+            <small>{{ notification.createdAt | date: 'dd/MM/yyyy HH:mm' }}</small>
+          </div>
+          @if (!notification.read) {
+            <button mat-button color="primary" (click)="markAsRead(notification)">Marquer comme lu</button>
+          }
         </div>
-
-        <div class="notification-content">
-
-          <h3>{{ notification.title }}</h3>
-
-          <p>{{ notification.message }}</p>
-
-          <small>{{ notification.date }}</small>
-
-        </div>
-
-        <button
-          *ngIf="!notification.read"
-          mat-button
-          color="primary"
-          (click)="markAsRead(notification)">
-          Marquer comme lu
-        </button>
-
-      </div>
-
-      <div *ngIf="notifications.length === 0" class="empty">
-        Aucune notification disponible.
-      </div>
-
+      } @empty {
+        <div class="empty">Aucune notification pour le moment.</div>
+      }
     </mat-card-content>
-
   </mat-card>
-
 </div>

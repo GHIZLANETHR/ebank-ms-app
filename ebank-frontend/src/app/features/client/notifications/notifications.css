@@ -55,3 +55,15 @@ mat-card-header {
   text-align: center;
   color: #888888;
 }
+
+.notification-icon {
+  color: #16a34a;
+}
+
+.notification-icon.rejected {
+  color: #dc2626;
+}
+
+.error {
+  color: #b91c1c;
+}

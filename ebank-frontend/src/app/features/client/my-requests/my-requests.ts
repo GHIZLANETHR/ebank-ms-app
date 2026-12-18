@@ -1,78 +1,50 @@
-
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
 import { MatChipsModule } from '@angular/material/chips';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { CreditRequestService } from '../../../core/services/credit-request.service';
+import { errorMessage } from '../../../core/services/error-message';
+import {
+  CreditRequest, SOURCE_LABELS, STATUS_LABELS
+} from '../../../shared/models/credit-request.model';
 
-interface CreditRequest {
-  reference: string;
-  amount: number;
-  duration: number;
-  submissionDate: string;
-  status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
-  reason?: string;
-}
-
+/** Toutes les demandes du client connecté, quel que soit le canal de dépôt. */
 @Component({
   selector: 'app-my-requests',
-  standalone: true,
-  imports: [
-    CommonModule,
-    MatCardModule,
-    MatTableModule,
-    MatChipsModule
-  ],
+  imports: [DatePipe, DecimalPipe, MatCardModule, MatTableModule, MatChipsModule, MatButtonModule, MatIconModule],
   templateUrl: './my-requests.html',
   styleUrl: './my-requests.css'
 })
-export class MyRequests {
+export class MyRequests implements OnInit {
 
-  displayedColumns: string[] = [
-    'reference',
-    'amount',
-    'duration',
-    'submissionDate',
-    'status',
-    'reason'
-  ];
+  private readonly api = inject(CreditRequestService);
 
-  requests: CreditRequest[] = [
-    {
-      reference: 'CR-2026-0001',
-      amount: 50000,
-      duration: 24,
-      submissionDate: '2026-12-10',
-      status: 'PENDING'
-    },
-    {
-      reference: 'CR-2026-0002',
-      amount: 30000,
-      duration: 12,
-      submissionDate: '2026-12-05',
-      status: 'ACCEPTED',
-      reason: 'Dossier validé.'
-    },
-    {
-      reference: 'CR-2026-0003',
-      amount: 80000,
-      duration: 36,
-      submissionDate: '2026-11-20',
-      status: 'REJECTED',
-      reason: 'Revenus insuffisants.'
-    }
-  ];
+  readonly displayedColumns = ['reference', 'amount', 'duration', 'source', 'submissionDate', 'status', 'reason'];
+  readonly requests = signal<CreditRequest[]>([]);
+  readonly loading = signal(true);
+  readonly error = signal('');
+  readonly statusLabels = STATUS_LABELS;
+  readonly sourceLabels = SOURCE_LABELS;
 
-  getStatusLabel(status: string): string {
-    switch (status) {
-      case 'PENDING':
-        return 'En attente';
-      case 'ACCEPTED':
-        return 'Acceptée';
-      case 'REJECTED':
-        return 'Refusée';
-      default:
-        return status;
-    }
+  ngOnInit(): void {
+    this.load();
+  }
+
+  load(): void {
+    this.loading.set(true);
+    this.api.myRequests().subscribe({
+      next: list => {
+        this.requests.set(list);
+        this.error.set('');
+        this.loading.set(false);
+      },
+      error: err => {
+        this.error.set(errorMessage(err));
+        this.loading.set(false);
+      }
+    });
   }
 }

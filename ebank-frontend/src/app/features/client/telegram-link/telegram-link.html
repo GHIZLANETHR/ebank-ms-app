@@ -1,0 +1,48 @@
+<div class="page-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Associer mon compte Telegram</mat-card-title>
+      <mat-card-subtitle>Déposez et suivez vos demandes de crédit depuis le chatbot E-Bank.</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      @if (status(); as s) {
+        @if (s.linked) {
+          <div class="linked">
+            <mat-icon>verified</mat-icon>
+            <span>Compte Telegram associé le {{ s.linkedAt | date: 'dd/MM/yyyy à HH:mm' }}.</span>
+          </div>
+          <p>Dans Telegram, envoyez <code>/credit</code> pour déposer une demande ou <code>/mes_demandes</code> pour suivre vos demandes.</p>
+        }
+
+        @if (s.code) {
+          <div class="code-box">
+            <p>Envoyez ce message au bot{{ s.botUsername ? ' @' + s.botUsername : '' }} :</p>
+            <p class="code">/lier {{ s.code }}</p>
+            <small>Code à usage unique, valable jusqu'à {{ s.codeExpiresAt | date: 'HH:mm' }}.</small>
+          </div>
+        }
+
+        <ol class="steps">
+          <li>Cliquez sur « Générer un code ».</li>
+          <li>Ouvrez le bot E-Bank dans Telegram{{ s.botUsername ? ' (@' + s.botUsername + ')' : '' }}.</li>
+          <li>Envoyez <code>/lier</code> suivi du code affiché.</li>
+        </ol>
+
+        <div class="actions">
+          <button mat-raised-button color="primary" (click)="generate()">
+            {{ s.linked ? 'Associer un autre compte Telegram' : 'Générer un code' }}
+          </button>
+          <button mat-stroked-button (click)="refresh()">Vérifier l'association</button>
+          @if (s.linked) {
+            <button mat-button color="warn" (click)="unlink()">Dissocier</button>
+          }
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>
