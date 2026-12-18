@@ -1,0 +1,125 @@
+{
+  "realm": "ebank-realm",
+  "enabled": true,
+  "displayName": "E-Bank",
+  "sslRequired": "external",
+  "accessTokenLifespan": 900,
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "CLIENT",
+        "description": "Client E-Bank : dépose et consulte ses demandes"
+      },
+      {
+        "name": "ADVISOR",
+        "description": "Conseiller : traite les demandes, tableau de bord"
+      },
+      {
+        "name": "TELEGRAM_BOT",
+        "description": "Chatbot Telegram : appelle les outils MCP"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "ebank-frontend",
+      "name": "E-Bank Angular",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200"
+      ],
+      "rootUrl": "http://localhost:4200",
+      "baseUrl": "/",
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/*"
+      },
+      "protocol": "openid-connect"
+    },
+    {
+      "clientId": "ebank-telegram-bot",
+      "name": "E-Bank Telegram bot",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${EBANK_BOT_CLIENT_SECRET}",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
+    }
+  ],
+  "users": [
+    {
+      "username": "client1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Ghizlane",
+      "lastName": "Client",
+      "email": "client1@ebank.demo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${EBANK_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CLIENT"
+      ]
+    },
+    {
+      "username": "client2",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Sara",
+      "lastName": "Client",
+      "email": "client2@ebank.demo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${EBANK_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "CLIENT"
+      ]
+    },
+    {
+      "username": "advisor1",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Youssef",
+      "lastName": "Conseiller",
+      "email": "advisor1@ebank.demo",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${EBANK_DEMO_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "ADVISOR"
+      ]
+    },
+    {
+      "username": "service-account-ebank-telegram-bot",
+      "enabled": true,
+      "serviceAccountClientId": "ebank-telegram-bot",
+      "realmRoles": [
+        "TELEGRAM_BOT"
+      ]
+    }
+  ]
+}
