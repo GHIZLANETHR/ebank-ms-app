@@ -1,18 +1,20 @@
-
 package org.ghizlane.creditservice.services;
 
 import org.ghizlane.creditservice.dto.CreateCreditRequestDTO;
+import org.ghizlane.creditservice.dto.CreditDashboardDTO;
 import org.ghizlane.creditservice.dto.CreditDecisionDTO;
 import org.ghizlane.creditservice.dto.CreditRequestResponseDTO;
 import org.ghizlane.creditservice.entities.CreditRequest;
 import org.ghizlane.creditservice.enums.CreditRequestSource;
 import org.ghizlane.creditservice.enums.CreditRequestStatus;
+import org.ghizlane.creditservice.exceptions.CreditRequestNotFoundException;
+import org.ghizlane.creditservice.exceptions.ForbiddenRequestAccessException;
 import org.ghizlane.creditservice.repositories.CreditRequestRepository;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.ghizlane.creditservice.dto.CreditDashboardDTO;
 
+import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -28,30 +30,23 @@ public class CreditRequestService {
         this.repository = repository;
     }
 
-    // Générer une référence unique
+    // Générer une référence unique : CR-AAAAMMJJ-XXXXXX
     private String generateReference() {
         String reference;
-
         do {
-            String date = LocalDateTime.now()
-                    .format(DateTimeFormatter.ofPattern("yyyyMMdd"));
-
-            String uniquePart = UUID.randomUUID()
-                    .toString()
+            String date = LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE);
+            String uniquePart = UUID.randomUUID().toString()
+                    .replace("-", "")
                     .substring(0, 6)
                     .toUpperCase();
-
             reference = "CR-" + date + "-" + uniquePart;
-
         } while (repository.existsByReference(reference));
-
         return reference;
     }
 
     // Convertir une entité en DTO
     private CreditRequestResponseDTO toDTO(CreditRequest request) {
         CreditRequestResponseDTO dto = new CreditRequestResponseDTO();
-
         dto.setId(request.getId());
         dto.setReference(request.getReference());
         dto.setAmount(request.getAmount());
@@ -59,38 +54,43 @@ public class CreditRequestService {
         dto.setStatus(request.getStatus());
         dto.setSource(request.getSource());
         dto.setReason(request.getReason());
+        dto.setCustomerUsername(request.getCustomerUsername());
         dto.setSubmissionDate(request.getSubmissionDate());
         dto.setDecisionDate(request.getDecisionDate());
-
         return dto;
     }
 
-    // Créer une nouvelle demande de crédit
+    /**
+     * Créer une demande. Point d'entrée unique pour les deux canaux
+     * (Angular et Telegram/MCP) : mêmes règles, même identité vérifiée.
+     */
     public CreditRequestResponseDTO createRequest(
             CreateCreditRequestDTO dto,
             String customerSubject,
+            String customerUsername,
             CreditRequestSource source) {
 
-        CreditRequest request = new CreditRequest();
+        if (customerSubject == null || customerSubject.isBlank()) {
+            throw new IllegalArgumentException("Identité du client manquante.");
+        }
 
+        CreditRequest request = new CreditRequest();
         request.setReference(generateReference());
         request.setAmount(dto.getAmount());
         request.setDuration(dto.getDuration());
         request.setStatus(CreditRequestStatus.PENDING);
         request.setSource(source);
         request.setCustomerSubject(customerSubject);
+        request.setCustomerUsername(customerUsername);
         request.setSubmissionDate(LocalDateTime.now());
 
-        CreditRequest savedRequest = repository.save(request);
-
-        return toDTO(savedRequest);
+        CreditRequest saved = repository.save(request);
+        return toDTO(saved);
     }
 
-    // Récupérer les demandes d'un client
+    // Demandes d'un client (triées de la plus récente à la plus ancienne)
     @Transactional(readOnly = true)
-    public List<CreditRequestResponseDTO> getMyRequests(
-            String customerSubject) {
-
+    public List<CreditRequestResponseDTO> getMyRequests(String customerSubject) {
         return repository
                 .findByCustomerSubjectOrderBySubmissionDateDesc(customerSubject)
                 .stream()
@@ -98,100 +98,92 @@ public class CreditRequestService {
                 .toList();
     }
 
-    // Accepter ou refuser une demande
-    public CreditRequestResponseDTO makeDecision(
-            String reference,
-            CreditDecisionDTO dto) {
+    /**
+     * Consulter une demande par référence.
+     * Un client ne peut voir que ses propres demandes ; un conseiller voit tout.
+     */
+    @Transactional(readOnly = true)
+    public CreditRequestResponseDTO getByReference(
+            String reference, String callerSubject, boolean advisor) {
 
-        CreditRequest request = repository
-                .findByReference(reference)
-                .orElseThrow(() -> new RuntimeException(
-                        "Demande introuvable : " + reference
-                ));
+        CreditRequest request = repository.findByReference(reference)
+                .orElseThrow(() -> new CreditRequestNotFoundException(reference));
+
+        if (!advisor && !request.getCustomerSubject().equals(callerSubject)) {
+            throw new ForbiddenRequestAccessException();
+        }
+        return toDTO(request);
+    }
+
+    // Accepter ou refuser une demande ; une demande traitée conserve sa décision
+    public CreditRequestResponseDTO makeDecision(String reference, CreditDecisionDTO dto) {
+
+        CreditRequest request = repository.findByReference(reference)
+                .orElseThrow(() -> new CreditRequestNotFoundException(reference));
 
         if (request.getStatus() != CreditRequestStatus.PENDING) {
-            throw new IllegalStateException(
-                    "Cette demande a déjà été traitée."
-            );
+            throw new IllegalStateException("Cette demande a déjà été traitée.");
         }
 
         if (dto.getStatus() != CreditRequestStatus.ACCEPTED
                 && dto.getStatus() != CreditRequestStatus.REJECTED) {
-            throw new IllegalArgumentException(
-                    "La décision doit être ACCEPTED ou REJECTED."
-            );
+            throw new IllegalArgumentException("La décision doit être ACCEPTED ou REJECTED.");
         }
 
         request.setStatus(dto.getStatus());
-        request.setReason(dto.getReason());
+        request.setReason(dto.getReason().trim());
         request.setDecisionDate(LocalDateTime.now());
 
-        CreditRequest updatedRequest = repository.save(request);
-
-        return toDTO(updatedRequest);
+        CreditRequest updated = repository.save(request);
+        return toDTO(updated);
     }
 
-    // Récupérer toutes les demandes pour le conseiller
+    // Toutes les demandes (conseiller)
     @Transactional(readOnly = true)
     public List<CreditRequestResponseDTO> getAllRequests() {
-
-        return repository.findAll()
+        return repository.findAllByOrderBySubmissionDateDesc()
                 .stream()
                 .map(this::toDTO)
                 .toList();
     }
 
-    // Récupérer les demandes déposées pendant une période
+    // Demandes déposées pendant une période (bornes facultatives)
     @Transactional(readOnly = true)
     public List<CreditRequestResponseDTO> getRequestsByPeriod(
-            LocalDateTime startDate,
-            LocalDateTime endDate) {
-
-        return repository
-                .findBySubmissionDateBetween(startDate, endDate)
-                .stream()
-                .map(this::toDTO)
-                .toList();
+            LocalDateTime startDate, LocalDateTime endDate) {
+        return findInPeriod(startDate, endDate).stream().map(this::toDTO).toList();
     }
 
-    // Calculer les statistiques du tableau de bord
+    private List<CreditRequest> findInPeriod(LocalDateTime startDate, LocalDateTime endDate) {
+        LocalDateTime start = startDate != null ? startDate : LocalDateTime.of(1970, 1, 1, 0, 0);
+        LocalDateTime end = endDate != null ? endDate : LocalDateTime.of(9999, 12, 31, 23, 59);
+        if (start.isAfter(end)) {
+            throw new IllegalArgumentException("La date de début doit précéder la date de fin.");
+        }
+        return repository.findBySubmissionDateBetweenOrderBySubmissionDateDesc(start, end);
+    }
+
+    // Indicateurs du tableau de bord conseiller (les deux canaux confondus)
     @Transactional(readOnly = true)
-    public CreditDashboardDTO getDashboard(
-            LocalDateTime startDate,
-            LocalDateTime endDate) {
+    public CreditDashboardDTO getDashboard(LocalDateTime startDate, LocalDateTime endDate) {
 
-        List<CreditRequest> requests =
-                repository.findBySubmissionDateBetween(startDate, endDate);
+        List<CreditRequest> requests = findInPeriod(startDate, endDate);
 
-        long pendingCount = requests.stream()
-                .filter(r -> r.getStatus() == CreditRequestStatus.PENDING)
-                .count();
+        long pending = countByStatus(requests, CreditRequestStatus.PENDING);
+        long accepted = countByStatus(requests, CreditRequestStatus.ACCEPTED);
+        long rejected = countByStatus(requests, CreditRequestStatus.REJECTED);
 
-        long acceptedCount = requests.stream()
-                .filter(r -> r.getStatus() == CreditRequestStatus.ACCEPTED)
-                .count();
-
-        long rejectedCount = requests.stream()
-                .filter(r -> r.getStatus() == CreditRequestStatus.REJECTED)
-                .count();
-
-        double averageDelay = requests.stream()
+        // Délai moyen calculé en secondes puis converti en heures
+        double averageHours = requests.stream()
                 .filter(r -> r.getDecisionDate() != null)
-                .mapToLong(r ->
-                        java.time.Duration.between(
-                                r.getSubmissionDate(),
-                                r.getDecisionDate()
-                        ).toDays()
-                )
+                .mapToLong(r -> Duration.between(r.getSubmissionDate(), r.getDecisionDate()).toSeconds())
                 .average()
-                .orElse(0.0);
+                .orElse(0.0) / 3600.0;
 
-        return new CreditDashboardDTO(
-                pendingCount,
-                acceptedCount,
-                rejectedCount,
-                Math.round(averageDelay * 100.0) / 100.0
-        );
+        return new CreditDashboardDTO(pending, accepted, rejected, averageHours);
     }
 
+    private long countByStatus(List<CreditRequest> requests, CreditRequestStatus status) {
+        return requests.stream().filter(r -> r.getStatus() == status).count();
+    }
 }

@@ -1,4 +1,3 @@
-
 package org.ghizlane.creditservice.repositories;
 
 import org.ghizlane.creditservice.entities.CreditRequest;
@@ -18,9 +17,11 @@ public interface CreditRequestRepository
             String customerSubject
     );
 
+    List<CreditRequest> findAllByOrderBySubmissionDateDesc();
+
     List<CreditRequest> findByStatus(CreditRequestStatus status);
 
-    List<CreditRequest> findBySubmissionDateBetween(
+    List<CreditRequest> findBySubmissionDateBetweenOrderBySubmissionDateDesc(
             LocalDateTime startDate,
             LocalDateTime endDate
     );

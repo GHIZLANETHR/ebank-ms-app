@@ -16,6 +16,7 @@ public class CreditRequestResponseDTO {
     private CreditRequestStatus status;
     private CreditRequestSource source;
     private String reason;
+    private String customerUsername;
     private LocalDateTime submissionDate;
     private LocalDateTime decisionDate;
 
@@ -76,6 +77,14 @@ public class CreditRequestResponseDTO {
 
     public void setReason(String reason) {
         this.reason = reason;
+    }
+
+    public String getCustomerUsername() {
+        return customerUsername;
+    }
+
+    public void setCustomerUsername(String customerUsername) {
+        this.customerUsername = customerUsername;
     }
 
     public LocalDateTime getSubmissionDate() {

@@ -40,6 +40,9 @@ public class CreditRequest {
     @Column(nullable = false)
     private String customerSubject;
 
+    // Nom d'utilisateur Keycloak, affiché au conseiller
+    private String customerUsername;
+
     @Column(nullable = false)
     private LocalDateTime submissionDate;
 
@@ -110,6 +113,14 @@ public class CreditRequest {
 
     public void setCustomerSubject(String customerSubject) {
         this.customerSubject = customerSubject;
+    }
+
+    public String getCustomerUsername() {
+        return customerUsername;
+    }
+
+    public void setCustomerUsername(String customerUsername) {
+        this.customerUsername = customerUsername;
     }
 
     public LocalDateTime getSubmissionDate() {
