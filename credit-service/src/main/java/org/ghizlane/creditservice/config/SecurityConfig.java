@@ -67,6 +67,12 @@ public class SecurityConfig {
                         // Détail d'une demande : contrôle du propriétaire dans le service
                         .requestMatchers(HttpMethod.GET, "/credit-requests/*").hasAnyRole("CLIENT", "ADVISOR")
 
+                        // Association Telegram depuis Angular (client connecté)
+                        .requestMatchers("/telegram-link", "/telegram-link/**").hasRole("CLIENT")
+
+                        // Endpoint MCP : réservé au chatbot (jeton client_credentials)
+                        .requestMatchers("/mcp", "/mcp/**").hasRole("TELEGRAM_BOT")
+
                         .anyRequest().denyAll()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
