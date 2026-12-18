@@ -11,6 +11,8 @@ import org.ghizlane.creditservice.services.CreditRequestService;
 import jakarta.validation.Valid;
 
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -30,11 +32,10 @@ public class CreditRequestController {
     // Déposer une demande depuis Angular
     @PostMapping
     public CreditRequestResponseDTO createRequest(
-            @Valid @RequestBody CreateCreditRequestDTO dto) {
+            @Valid @RequestBody CreateCreditRequestDTO dto,
+            @AuthenticationPrincipal Jwt jwt) {
 
-        // Identité temporaire pour les tests.
-        // Elle sera remplacée par l'identité Keycloak.
-        String customerSubject = "test-client-1";
+        String customerSubject = jwt.getSubject();
 
         return service.createRequest(
                 dto,
@@ -43,12 +44,12 @@ public class CreditRequestController {
         );
     }
 
-    // Consulter les demandes du client connecté
+    // Consulter uniquement les demandes du client connecté
     @GetMapping("/me")
-    public List<CreditRequestResponseDTO> getMyRequests() {
+    public List<CreditRequestResponseDTO> getMyRequests(
+            @AuthenticationPrincipal Jwt jwt) {
 
-        // Identité temporaire pour les tests.
-        String customerSubject = "test-client-1";
+        String customerSubject = jwt.getSubject();
 
         return service.getMyRequests(customerSubject);
     }
