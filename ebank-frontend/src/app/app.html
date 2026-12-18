@@ -1,0 +1,63 @@
+
+<mat-toolbar class="topbar">
+  <span class="brand">EBank</span>
+  <span class="toolbar-title">Gestion bancaire</span>
+  <span class="spacer"></span>
+  <span class="user-label">Espace de démonstration</span>
+</mat-toolbar>
+
+<mat-sidenav-container class="main-container">
+
+  <mat-sidenav mode="side" opened class="sidebar">
+
+    <div class="menu-title">ESPACE CLIENT</div>
+
+    <mat-nav-list>
+
+      <a mat-list-item routerLink="/client/credit-request"
+         routerLinkActive="active-link">
+        <mat-icon matListItemIcon>add_card</mat-icon>
+        <span matListItemTitle>Demande de crédit</span>
+      </a>
+
+      <a mat-list-item routerLink="/client/my-requests"
+         routerLinkActive="active-link">
+        <mat-icon matListItemIcon>description</mat-icon>
+        <span matListItemTitle>Mes demandes</span>
+      </a>
+
+      <a mat-list-item routerLink="/client/notifications"
+         routerLinkActive="active-link">
+        <mat-icon matListItemIcon>notifications</mat-icon>
+        <span matListItemTitle>Notifications</span>
+      </a>
+
+    </mat-nav-list>
+
+    <div class="menu-title advisor-title">ESPACE CONSEILLER</div>
+
+    <mat-nav-list>
+
+      <a mat-list-item routerLink="/advisor/dashboard"
+         routerLinkActive="active-link">
+        <mat-icon matListItemIcon>dashboard</mat-icon>
+        <span matListItemTitle>Tableau de bord</span>
+      </a>
+
+      <a mat-list-item routerLink="/advisor/credit-requests"
+         routerLinkActive="active-link">
+        <mat-icon matListItemIcon>fact_check</mat-icon>
+        <span matListItemTitle>Gestion des demandes</span>
+      </a>
+
+    </mat-nav-list>
+
+  </mat-sidenav>
+
+  <mat-sidenav-content class="content">
+
+    <router-outlet></router-outlet>
+
+  </mat-sidenav-content>
+
+</mat-sidenav-container>

@@ -1,0 +1,27 @@
+
+.page-container {
+  display: flex;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.credit-card {
+  width: 100%;
+  max-width: 550px;
+  padding: 20px;
+}
+
+mat-card-header {
+  margin-bottom: 25px;
+}
+
+.full-width {
+  width: 100%;
+  margin-bottom: 15px;
+}
+
+.submit-button {
+  width: 100%;
+  height: 48px;
+  margin-top: 10px;
+}

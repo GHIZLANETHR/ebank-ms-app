@@ -1,0 +1,71 @@
+
+<div class="page-container">
+
+  <mat-card class="credit-card">
+
+    <mat-card-header>
+      <mat-card-title>Demande de crédit</mat-card-title>
+      <mat-card-subtitle>
+        Remplissez les informations de votre demande
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+
+      <form [formGroup]="creditForm" (ngSubmit)="confirmRequest()">
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Montant du crédit (MAD)</mat-label>
+
+          <input
+            matInput
+            type="number"
+            formControlName="amount"
+            placeholder="Exemple : 50000">
+
+          <mat-error *ngIf="creditForm.get('amount')?.hasError('required')">
+            Le montant est obligatoire.
+          </mat-error>
+
+          <mat-error *ngIf="creditForm.get('amount')?.hasError('min')">
+            Le montant minimum est de 1000 MAD.
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Durée du crédit (mois)</mat-label>
+
+          <input
+            matInput
+            type="number"
+            formControlName="duration"
+            placeholder="Exemple : 24">
+
+          <mat-error *ngIf="creditForm.get('duration')?.hasError('required')">
+            La durée est obligatoire.
+          </mat-error>
+
+          <mat-error *ngIf="creditForm.get('duration')?.hasError('min')">
+            La durée minimum est de 1 mois.
+          </mat-error>
+
+          <mat-error *ngIf="creditForm.get('duration')?.hasError('max')">
+            La durée maximum est de 60 mois.
+          </mat-error>
+        </mat-form-field>
+
+        <button
+          mat-raised-button
+          color="primary"
+          type="submit"
+          class="submit-button">
+          Confirmer la demande
+        </button>
+
+      </form>
+
+    </mat-card-content>
+
+  </mat-card>
+
+</div>

@@ -1,0 +1,57 @@
+
+.page-container {
+  padding: 30px;
+}
+
+mat-card {
+  padding: 20px;
+}
+
+mat-card-header {
+  margin-bottom: 20px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 15px;
+}
+
+.notification {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.notification.unread {
+  background-color: #f1f6ff;
+}
+
+.notification-icon {
+  color: #1976d2;
+}
+
+.notification-content {
+  flex: 1;
+}
+
+.notification-content h3 {
+  margin: 0 0 8px;
+}
+
+.notification-content p {
+  margin: 0 0 8px;
+  color: #555555;
+}
+
+.notification-content small {
+  color: #888888;
+}
+
+.empty {
+  padding: 30px;
+  text-align: center;
+  color: #888888;
+}

@@ -1,0 +1,54 @@
+
+.page-container {
+  padding: 30px;
+}
+
+mat-card {
+  padding: 20px;
+  margin-bottom: 25px;
+}
+
+mat-card-header {
+  margin-bottom: 20px;
+}
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 900px;
+}
+
+th {
+  font-weight: bold;
+  background-color: #f5f7fa;
+}
+
+td, th {
+  padding: 15px;
+}
+
+.decision-card {
+  max-width: 650px;
+  margin-top: 25px;
+}
+
+.full-width {
+  width: 100%;
+  margin-top: 15px;
+}
+
+.decision-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .page-container {
+    padding: 15px;
+  }
+}

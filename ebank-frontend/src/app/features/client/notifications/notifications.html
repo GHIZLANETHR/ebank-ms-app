@@ -1,0 +1,76 @@
+
+<div class="page-container">
+
+  <mat-card>
+
+    <mat-card-header>
+      <mat-card-title>
+        Mes notifications
+      </mat-card-title>
+
+      <mat-card-subtitle>
+        Vous avez {{ unreadCount }} notification(s) non lue(s).
+      </mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+
+      <div class="actions">
+        <button
+          mat-button
+          color="primary"
+          (click)="markAllAsRead()">
+          Tout marquer comme lu
+        </button>
+      </div>
+
+      <div
+        class="notification"
+        *ngFor="let notification of notifications"
+        [class.unread]="!notification.read">
+
+        <div class="notification-icon">
+
+          <mat-icon *ngIf="notification.type === 'SUCCESS'">
+            check_circle
+          </mat-icon>
+
+          <mat-icon *ngIf="notification.type === 'ERROR'">
+            cancel
+          </mat-icon>
+
+          <mat-icon *ngIf="notification.type === 'INFO'">
+            info
+          </mat-icon>
+
+        </div>
+
+        <div class="notification-content">
+
+          <h3>{{ notification.title }}</h3>
+
+          <p>{{ notification.message }}</p>
+
+          <small>{{ notification.date }}</small>
+
+        </div>
+
+        <button
+          *ngIf="!notification.read"
+          mat-button
+          color="primary"
+          (click)="markAsRead(notification)">
+          Marquer comme lu
+        </button>
+
+      </div>
+
+      <div *ngIf="notifications.length === 0" class="empty">
+        Aucune notification disponible.
+      </div>
+
+    </mat-card-content>
+
+  </mat-card>
+
+</div>

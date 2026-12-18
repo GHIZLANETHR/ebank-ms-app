@@ -1,0 +1,31 @@
+
+.page-container {
+  padding: 30px;
+}
+
+mat-card {
+  padding: 20px;
+}
+
+mat-card-header {
+  margin-bottom: 25px;
+}
+
+.table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 850px;
+}
+
+th {
+  font-weight: bold;
+  background-color: #f5f7fa;
+}
+
+td, th {
+  padding: 15px;
+}

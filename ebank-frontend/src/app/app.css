@@ -1,0 +1,72 @@
+
+:host {
+  display: block;
+  height: 100vh;
+}
+
+.topbar {
+  background: #123b69;
+  color: white;
+  height: 64px;
+}
+
+.brand {
+  font-size: 24px;
+  font-weight: bold;
+  margin-right: 30px;
+}
+
+.toolbar-title {
+  font-size: 16px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.user-label {
+  font-size: 13px;
+}
+
+.main-container {
+  height: calc(100vh - 64px);
+}
+
+.sidebar {
+  width: 270px;
+  background: #f7f9fc;
+  border-right: 1px solid #e5e7eb;
+}
+
+.menu-title {
+  padding: 25px 16px 8px;
+  font-size: 11px;
+  font-weight: bold;
+  color: #7b8794;
+  letter-spacing: 1px;
+}
+
+.advisor-title {
+  margin-top: 20px;
+}
+
+.active-link {
+  background: #e1edfc !important;
+  color: #123b69 !important;
+  font-weight: bold;
+}
+
+.content {
+  background: #f4f6fa;
+  padding: 10px;
+}
+
+@media (max-width: 700px) {
+  .sidebar {
+    width: 220px;
+  }
+
+  .user-label {
+    display: none;
+  }
+}
